@@ -1,0 +1,8 @@
+ORDER_ID = "order_number"
+CUSTOMER_ID = "customer_id"
+ORDER_TS_EXPR = "timestamp_seconds(TRY_CAST(NULLIF(order_datetime, '') AS BIGINT))"
+LINES = "ordered_products"
+LINE_PRODUCT_ID = "id"
+LINE_PRODUCT_NAME = "name"
+LINE_PRICE = "price"
+LINE_QTY = "qty"

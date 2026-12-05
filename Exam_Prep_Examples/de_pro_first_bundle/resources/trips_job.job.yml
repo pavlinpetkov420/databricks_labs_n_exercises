@@ -1,0 +1,20 @@
+resources:
+  jobs:
+    trips_job:
+      name: trips_job
+      tasks:
+        - task_key: build_trips_silver
+          environment_key: default
+          python_wheel_task:
+            package_name: de_pro_first_bundle
+            entry_point: main
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}"]
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: "Europe/Sofia"

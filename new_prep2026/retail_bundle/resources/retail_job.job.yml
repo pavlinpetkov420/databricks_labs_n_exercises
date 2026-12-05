@@ -1,0 +1,20 @@
+resources:
+  jobs:
+    retail_job:
+      name: retail_job
+      tasks:
+        - task_key: build_order_lines
+          environment_key: default
+          python_wheel_task:
+            package_name: retail_bundle
+            entry_point: main
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--source", "${var.source}"]
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: "Europe/Sofia"

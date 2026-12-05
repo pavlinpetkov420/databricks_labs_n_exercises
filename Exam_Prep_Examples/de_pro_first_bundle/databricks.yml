@@ -1,0 +1,37 @@
+bundle:
+  name: de_pro_bundle
+
+include:
+  - resources/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
+
+variables:
+  catalog:
+    description: Target catalog
+    default: dev_ppetkov1
+  schema:
+    description: Target schema
+    default: silver
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-a7b4dd09-160c.cloud.databricks.com/?o=7474645430232938
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-a7b4dd09-160c.cloud.databricks.com/?o=7474645430232938
+    variables:
+      schema: gold
+    run_as:
+      user_name: pavlin.petkov420@protonmail.com
+    permissions:
+      - user_name: pavlin.petkov420@protonmail.com
+        level: CAN_MANAGE
