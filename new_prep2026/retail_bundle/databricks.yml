@@ -25,26 +25,26 @@ variables:
 
 targets:
   dev:
-    # The default target uses 'mode: development' to create a development copy.
-    # - Deployed resources get prefixed with '[dev my_user_name]'
-    # - Any job schedules and triggers are paused by default.
-    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
     mode: development
     default: true
-    workspace:
-      host: https://dbc-a7b4dd09-160c.cloud.databricks.com
-    # variables:
-    #   catalog: workspace
-    #   schema: ${workspace.current_user.short_name}
-  # prod:
-  #   mode: production
-  #   workspace:
-  #     host: https://dbc-a7b4dd09-160c.cloud.databricks.com
-  #     # We explicitly deploy to /Workspace/Users/pavlin.petkov420@protonmail.com to make sure we only have a single copy.
-  #     root_path: /Workspace/Users/pavlin.petkov420@protonmail.com/.bundle/${bundle.name}/${bundle.target}
-  #   variables:
-  #     catalog: workspace
-  #     schema: prod
-  #   permissions:
-  #     - user_name: pavlin.petkov420@protonmail.com
-  #       level: CAN_MANAGE
+    workspace: { host: https://dbc-a7b4dd09-160c.cloud.databricks.com }
+    variables: { schema: bundle_dev }
+
+  stg:
+    mode: development
+    workspace: { host: https://dbc-a7b4dd09-160c.cloud.databricks.com }
+    variables: { schema: bundle_stg }
+    presets:
+      name_prefix: "[stg ${workspace.current_user.short_name}] "
+      trigger_pause_status: PAUSED
+      jobs_max_concurrent_runs: 20
+      tags: { env: staging, domain: retail }
+
+  prod:
+    mode: production
+    workspace: { host: https://dbc-a7b4dd09-160c.cloud.databricks.com }
+    variables: { schema: bundle_prod }
+    run_as: { user_name: pavlin.petkov420@protonmail.com }
+    permissions:
+      - user_name: pavlin.petkov420@protonmail.com
+        level: CAN_MANAGE
