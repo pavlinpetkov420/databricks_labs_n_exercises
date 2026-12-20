@@ -1,0 +1,14 @@
+resources:
+  pipelines:
+    s1_retail:
+      name: s1_retail
+      libraries:
+        - glob:
+            include: ../src/transformations/**
+      catalog: dev_ppetkov1
+      channel: CURRENT
+      continuous: false
+      photon: true
+      root_path: ../src
+      schema: bronze
+      serverless: true

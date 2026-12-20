@@ -1,0 +1,12 @@
+bundle:
+  name: retail_pipeline
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-a7b4dd09-160c.cloud.databricks.com/
