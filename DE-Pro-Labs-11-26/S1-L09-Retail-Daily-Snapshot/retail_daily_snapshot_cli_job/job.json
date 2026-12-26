@@ -1,0 +1,13 @@
+{
+  "name": "S1-L09-Retail-Daily-Snapshot-CLI",
+  "parameters": [{ "name": "run_date", "default": "" }],
+  "tasks": [
+    {
+      "task_key": "snapshot",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/pavlin.petkov420@protonmail.com/databricks_labs_n_exercises/DE-Pro-Labs-11-26/S1-L09-Retail-Daily-Snapshot/S1-L09-Daily-Snapshot-NB.ipynb",
+        "source": "WORKSPACE"
+      }
+    }
+  ]
+}
