@@ -1,0 +1,96 @@
+resources:
+  jobs:
+    s1_l10_retail_control_flow:
+      name: S1-L10-Control-Flow
+      tasks:
+        - task_key: get_metrics
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/l10-control-flow/s1-l10-get-metrics.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: per_state
+          depends_on:
+            - task_key: get_metrics
+          disabled: false
+          email_notifications: {}
+          for_each_task:
+            concurrency: 1
+            inputs: '{{tasks.get_metrics.values.states}}'
+            task:
+              disabled: false
+              email_notifications: {}
+              
+              notebook_task:
+                base_parameters:
+                  state: '{{input}}'
+                notebook_path: /Workspace/Users/pavlin.petkov420@protonmail.com/databricks_labs_n_exercises/DE-Pro-Labs-11-26/S1-L10-Control-Flow-Quality-Gate-Fan-Out-Cleanup/s1-l10-state-revenue
+                source: WORKSPACE
+              run_if: ALL_SUCCESS
+              task_key: state_revenue
+              timeout_seconds: 0
+              webhook_notifications: {}
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: quality_gate
+          depends_on:
+            - task_key: get_metrics
+          condition_task:
+            left: '{{tasks.get_metrics.values.bad_rate}}'
+            op: GREATER_THAN
+            right: "0.01"
+          disabled: false
+          email_notifications: {}
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: dq_report
+          depends_on:
+            - outcome: "true"
+              task_key: quality_gate
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/l10-control-flow/s1-l10-dq-report.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: publish
+          depends_on:
+            - outcome: "false"
+              task_key: quality_gate
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/l10-control-flow/s1-l10-publish.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: clean_up
+          depends_on:
+            - task_key: dq_report
+            - task_key: publish
+            - task_key: per_state
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/l10-control-flow/s1-l10-cleanup.ipynb
+            source: WORKSPACE
+          run_if: ALL_DONE
+          timeout_seconds: 0
+          webhook_notifications: {}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      parent_path: /Workspace/Users/pavlin.petkov420@protonmail.com
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
